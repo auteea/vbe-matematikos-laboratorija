@@ -18,7 +18,7 @@ function toSet(r: Tables<"task_sets">, tasks: Task[] = []): TaskSet {
   };
 }
 
-function toTask(r: Tables<"tasks">): Task {
+export function toTask(r: Tables<"tasks">): Task {
   const t: Task = {
     id: r.id, position: r.position, label: r.label, format: r.format as Task["format"], topic: r.topic, points: r.points,
     statement: r.statement, parts: (r.parts as unknown as TaskPart[]) ?? [], answer: (r.answer as unknown as AnswerItem[]) ?? [],

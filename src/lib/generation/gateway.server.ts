@@ -39,7 +39,7 @@ export const callGenerationTool: CallTool = async (role, messages, tool) => {
     if (error instanceof GatewayError) {
       console.error("Task generation gateway failure", { code: error.code, ids: error.ids, outcome: error.outcome, recovery: error.recovery });
       if (error.code === "payment_required") throw new Error("DI kreditai išnaudoti. Papildykite kreditus ir bandykite dar kartą.");
-      if (error.code === "rate_limit") throw new Error("DI šiuo metu užimtas. Pabandykite vėliau.");
+      if (error.code === "rate_limited") throw new Error("DI šiuo metu užimtas. Pabandykite vėliau.");
       if (error.code === "permission_denied") throw new Error("DI prieiga neleidžiama. Patikrinkite projekto DI nustatymus.");
       throw new Error("Nepavyko gauti DI atsakymo. Pabandykite vėliau.");
     }

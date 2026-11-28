@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { areasForCourse, COURSE_NAMES, DAILY_TASK_LIMIT, MAX_TASKS_PER_SET, TASK_KINDS, type Course, type TaskKind } from "@/config/topics";
 import { getTemplate, templateSlotCount, type ExamPart } from "@/config/examTemplates";
 import { ExamSheet } from "@/components/exam/ExamSheet";
-import { EXAMPLE_TASKS } from "@/data/mockSets";
-import { createMockGenerator } from "@/lib/generation/mockGenerator";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createGenerationSet, generateTask, getDailyUsage } from "@/lib/generation/generate-task.functions";
 import { planMockExam, planTopicSet, type Slot } from "@/lib/generation/plan";
 import { runGeneration, type GenerateFn } from "@/lib/generation/runner";
 import type { Task, TaskSet } from "@/lib/types";
@@ -14,7 +14,9 @@ export const Route = createFileRoute("/_authenticated/generuoti")({
   component: Generate,
 });
 
-const USED_TODAY = 23; // mock
+function message(e: unknown) {
+  return e instanceof Error && e.message ? e.message : "Nepavyko sugeneruoti uždavinio. Pabandykite dar kartą.";
+}
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: { id: T; name: string }[]; onChange: (v: T) => void }) {
   return (
@@ -40,10 +42,14 @@ function Generate() {
   const slotsRef = useRef<Slot[]>([]);
   const generatorRef = useRef<GenerateFn | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const statementsRef = useRef<Map<string, string>>(new Map());
+  const [setId, setSetId] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const { data: usage } = useQuery({ queryKey: ["daily-usage"], queryFn: () => getDailyUsage() });
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const areas = areasForCourse(course);
-  const remaining = DAILY_TASK_LIMIT - USED_TODAY;
+  const remaining = usage?.remaining ?? DAILY_TASK_LIMIT;
   const total = tab === "topic" ? count : templateSlotCount(getTemplate(course, part));
   const toggle = (name: string) => setTopics((s) => { const n = new Set(s); n.has(name) ? n.delete(name) : n.add(name); return n; });
   const toggleArea = (names: string[]) => setTopics((s) => {
@@ -51,13 +57,24 @@ function Generate() {
   });
 
   /** Puts a task in its place on the sheet (new or regenerated). */
-  const upsert = (task: Task) =>
+  const upsert = (task: Task) => {
+    statementsRef.current.set(task.label, task.statement);
     setPreview((p) => {
       if (!p) return p;
       const tasks = [...p.tasks.filter((t) => t.label !== task.label), task].sort(
         (a, b) => a.position - b.position,
       );
       return { ...p, tasks, totalPoints: tasks.reduce((n, t) => n + t.points, 0) };
+    });
+  };
+
+  /** Server-side generation: the second model checks every task before it is saved. */
+  const makeGenerator = (id: string, examPart: ExamPart | null): GenerateFn => (slot) =>
+    generateTask({
+      data: {
+        setId: id, slot, course, examPart,
+        avoid: [...statementsRef.current.entries()].filter(([label]) => label !== slot.label).map(([, st]) => st).slice(-30),
+      },
     });
 
   async function start() {
@@ -76,31 +93,41 @@ function Generate() {
       return;
     }
     slotsRef.current = slots;
-    // Until Lovable Cloud is connected, tasks come from the mock generator (no model calls).
-    const generate = createMockGenerator(EXAMPLE_TASKS, { course });
-    generatorRef.current = generate;
+    statementsRef.current = new Map();
     const chosen = [...topics];
-    setPreview({
-      id: "preview",
-      title:
-        tab === "mock"
-          ? `Bandomasis egzaminas ${course}, ${part} dalis`
-          : `Teminis rinkinys: ${chosen.slice(0, 3).join(", ")}${chosen.length > 3 ? " …" : ""}`,
-      mode: tab,
-      course,
-      examPart: tab === "mock" ? part : null,
-      totalPoints: 0,
-      createdAt: new Date().toISOString(),
-      tasks: [],
-    });
+    const examPart = tab === "mock" ? part : null;
+    const title =
+      tab === "mock"
+        ? `Bandomasis egzaminas ${course}, ${part} dalis`
+        : `Teminis rinkinys: ${chosen.slice(0, 3).join(", ")}${chosen.length > 3 ? " …" : ""}`;
+    setSetId(null);
+    setPreview(null);
     setProgress({ done: 0, total: slots.length });
+    let set: TaskSet;
+    try {
+      set = await createGenerationSet({
+        data: { title, mode: tab, course, examPart, settings: { topics: chosen, kind, count: slots.length, slots } },
+      });
+    } catch (e) {
+      setProgress(null);
+      setError(message(e));
+      return;
+    }
+    setSetId(set.id);
+    setPreview(set);
+    const generate = makeGenerator(set.id, examPart);
+    generatorRef.current = generate;
+    const errors: string[] = [];
     const { failed } = await runGeneration(slots, generate, {
       signal: controller.signal,
       onTask: upsert,
+      onError: (e, slot) => errors.push(`${slot.label} uždavinys: ${message(e)}`),
       onProgress: (done, total) => setProgress({ done, total }),
     });
+    void qc.invalidateQueries({ queryKey: ["daily-usage"] });
+    void qc.invalidateQueries({ queryKey: ["sets"] });
     if (failed > 0 && !controller.signal.aborted) {
-      setError(`Nepavyko sugeneruoti ${failed} uždavinių. Pabandykite dar kartą.`);
+      setError(`Nepavyko sugeneruoti ${failed} uždavinių. ${errors.slice(0, 3).join(" ")}`);
     }
   }
 
@@ -108,10 +135,12 @@ function Generate() {
     const slot = slotsRef.current.find((s) => s.label === task.label);
     const generate = generatorRef.current;
     if (!slot || !generate) return;
+    setError(null);
     try {
       upsert(await generate(slot));
-    } catch {
-      setError(`Nepavyko iš naujo sugeneruoti ${task.label} uždavinio.`);
+      void qc.invalidateQueries({ queryKey: ["daily-usage"] });
+    } catch (e) {
+      setError(`Nepavyko iš naujo sugeneruoti ${task.label} uždavinio. ${message(e)}`);
     }
   }
 
@@ -167,7 +196,7 @@ function Generate() {
           <button className="btn-primary !px-8" disabled={busy || (tab === "topic" && topics.size === 0) || remaining < total} onClick={start}>Generuoti</button>
           <span className="text-sm text-muted-foreground">Šiandien liko {remaining} iš {DAILY_TASK_LIMIT} uždavinių.</span>
           {progress && <span className="text-sm font-bold">{busy ? `Generuojama ${progress.done} / ${progress.total}` : "Sugeneruota"}</span>}
-          {progress && !busy && <Link to="/rinkinys/$id" params={{ id: "demo-b-ii" }} className="btn-secondary">Atidaryti pavyzdinį rinkinį</Link>}
+          {progress && !busy && setId && <Link to="/rinkinys/$id" params={{ id: setId }} className="btn-secondary">Atidaryti išsaugotą rinkinį</Link>}
         </div>
         {remaining < total && <p className="border border-foreground p-3 text-sm">Šiandienos limitas beveik išnaudotas. Rytoj vėl galėsite generuoti naujų uždavinių.</p>}
         {error && <p className="border border-foreground p-3 text-sm font-bold">{error}</p>}

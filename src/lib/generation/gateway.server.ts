@@ -38,11 +38,12 @@ export const callGenerationTool: CallTool = async (role, messages, tool) => {
   } catch (error) {
     if (error instanceof GatewayError) {
       console.error("Task generation gateway failure", { role, message: error.message, code: error.code, ids: error.ids, outcome: error.outcome, recovery: error.recovery });
-      if (error.code === "payment_required") throw new Error("Generavimas laikinai nepasiekiamas. Pabandykite vėliau.");
+      const step = role === "creator" ? "kūrimas" : "patikra";
+      if (error.code === "payment_required") throw new Error(`Generavimas laikinai nepasiekiamas (${step}: payment_required). Pabandykite vėliau.`);
       if (error.code === "rate_limited") throw new Error("Šiuo metu per daug užklausų. Pabandykite po kelių minučių.");
-      if (error.code === "permission_denied") throw new Error("Generavimas laikinai nepasiekiamas. Pabandykite vėliau.");
+      if (error.code === "permission_denied") throw new Error(`Generavimas laikinai nepasiekiamas (${step}: permission_denied). Pabandykite vėliau.`);
       // The code tells which step failed (creator/solver) and why, e.g. timeout or request_rejected.
-      throw new Error(`Nepavyko gauti DI atsakymo (${role === "creator" ? "kūrimas" : "patikra"}: ${error.code}). Pabandykite vėliau.`);
+      throw new Error(`Nepavyko gauti DI atsakymo (${step}: ${error.code}). Pabandykite vėliau.`);
     }
     throw error;
   }

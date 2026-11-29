@@ -19,9 +19,9 @@ const DEMO_MCQ: Pick<Task, "topic" | "statement" | "options" | "answer">[] = [
   },
   {
     topic: "Skaičių aibės",
-    statement: "Kurie du skaičiai yra racionalieji?",
-    options: ["$\\pi$", "$0{,}25$", "$\\sqrt{3}$", "$-\\frac{2}{7}$"],
-    answer: [{ type: "choice", value: "B,D", display: "B ir D" }],
+    statement: "Kuris skaičius yra racionalusis?",
+    options: ["$\\pi$", "$0{,}25$", "$\\sqrt{3}$", "$\\sqrt{7}$"],
+    answer: [{ type: "choice", value: "B", display: "B" }],
   },
 ];
 

@@ -72,19 +72,19 @@ describe("validateCreatedTask", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.problems.join(" ")).toMatch(/paveiksl|points|answer item/);
   });
-  it("checks mcq letters against the points", () => {
+  it("accepts exactly one correct mcq option", () => {
     const mcq: Slot = { ...slot, format: "mcq", points: 2, parts: null };
     const task = {
-      statement: "Kurie skaičiai racionalieji?",
-      options: ["$1$", "$\\pi$", "$0{,}5$", "$\\sqrt{2}$"],
+      statement: "Kuris skaičius racionalusis?",
+      options: ["$\\sqrt{3}$", "$\\pi$", "$0{,}5$", "$\\sqrt{2}$"],
       parts: [],
-      answer: [{ type: "choice", value: "A,C", display: "A ir C" }],
-      solution: [{ text: "$1$ ir $0{,}5$ – racionalieji.", points: 2 }],
+      answer: [{ type: "choice", value: "C", display: "C" }],
+      solution: [{ text: "$0{,}5$ – racionalusis skaičius.", points: 2 }],
       topic: "Skaičių aibės",
     };
     expect(validateCreatedTask(task, mcq).ok).toBe(true);
     expect(
-      validateCreatedTask({ ...task, answer: [{ type: "choice", value: "A", display: "A" }] }, mcq)
+      validateCreatedTask({ ...task, answer: [{ type: "choice", value: "A,C", display: "A ir C" }] }, mcq)
         .ok,
     ).toBe(false);
   });

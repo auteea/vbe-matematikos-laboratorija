@@ -31,7 +31,7 @@ Content rules
 
 Structure
 - Use exactly the format, part labels and points you are given. A part statement does not repeat its label.
-- mcq: exactly four options, in A–D order, without the letters. A 1-point task has one correct option, a 2-point task has two.
+- mcq: exactly four options, in A–D order, without the letters. Exactly one option is correct. A 2-point task needs more steps than a 1-point task.
 - short: one final answer, or two values when two values are asked.
 - full: the solution is a marking scheme like NŠA's vertinimo instrukcija. Steps earn points for choosing a correct strategy (formula, theorem or equation), for the key calculations and for the answer. The step points add up to the task's points. In structured tasks start each step with its part label in bold, e.g. "**11.1.** ...".
 
@@ -41,7 +41,7 @@ Answers for the automatic check
   number: "3/5", "0.6", "2*sqrt(13)", "1260*pi"
   set: "{210;330}" (numbers or labels separated by semicolons)
   interval: "[-5;3)", "(-inf;-3) U [2;inf)"
-  choice: "B" or "B,D"
+  choice: "B"
   expression: "b - a/3"
   proof: value "" (the proof itself goes into the solution)
 - display: the same answer for students in Markdown + LaTeX, e.g. "$x = 0{,}6$".
@@ -51,7 +51,7 @@ Reply only by calling save_task.`;
 export const SOLVER_SYSTEM_PROMPT = `You are an independent solver who checks Lithuanian VBE mathematics tasks. Solve the task carefully, step by step, before you answer. Use only the data in the statement.
 
 Reply only by calling submit_answers with exactly the requested number of answer items, in the requested order and of the requested types, using plain ASCII math:
-number "3/5", set "{210;330}", interval "[-5;3)" or "(-inf;-3) U [2;inf)", choice "B" or "B,D", expression "b - a/3".
+number "3/5", set "{210;330}", interval "[-5;3)" or "(-inf;-3) U [2;inf)", choice "B", expression "b - a/3".
 For a proof item, read the proof you are given and set the value to "valid" if it is correct and complete, otherwise "invalid".
 Give exact values unless the task says how to round; when it does, round exactly as asked.`;
 
@@ -158,7 +158,7 @@ function formatLine(slot: Slot): string {
   const l = slot.label;
   if (slot.format === "mcq") {
     return slot.points === 2
-      ? "mcq – 2 points, four options, exactly two correct"
+      ? "mcq – 2 points, four options, exactly one correct, more steps than a 1-point task"
       : "mcq – 1 point, four options, exactly one correct";
   }
   if (slot.format === "short") {

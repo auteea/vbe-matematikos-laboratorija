@@ -71,8 +71,8 @@ export function validateCreatedTask(raw: unknown, slot: Slot): ValidationResult 
     if (options.length !== 4) problems.push("an mcq task needs exactly four options");
     if (parts.length > 0) problems.push("an mcq task has no parts");
     const letters = (answer[0]?.value.toUpperCase().match(/\b[A-D]\b/g) ?? []).length;
-    if (answer.length !== 1 || answer[0]?.type !== "choice" || letters !== (slot.points ?? 1)) {
-      problems.push(`an mcq task needs one choice answer with ${slot.points ?? 1} letter(s)`);
+    if (answer.length !== 1 || answer[0]?.type !== "choice" || letters !== 1) {
+      problems.push("an mcq task needs one choice answer with exactly one letter");
     }
   } else if (slot.format === "short") {
     if (parts.length > 0) problems.push("a short task has no parts");

@@ -53,9 +53,9 @@ function Landing() {
 
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <section className="double-rule py-12 sm:py-16">
-          <p className="mb-5 text-sm font-bold">MATEMATIKA · 11–12 KLASĖ</p>
-          <h1 className="max-w-4xl font-serif text-3xl font-bold leading-tight sm:text-5xl">Generuoja valstybinių brandos egzaminų užduotis atitinkančius matematikos uždavinius</h1>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed sm:text-lg">Bendrasis (B) ir išplėstinis (A) kursai, I ir II egzamino dalys. Pasirinkite uždavinius pagal temą arba visą bandomąjį egzaminą.</p>
+          <p className="mb-5 text-sm font-bold">MATEMATIKA · 11–12 KLASĖS</p>
+          <h1 className="max-w-4xl font-serif text-3xl font-bold leading-tight sm:text-5xl">Matematikos uždaviniai, atitinkantys valstybinio brandos egzamino užduotis</h1>
+          <p className="mt-6 max-w-2xl text-base leading-relaxed sm:text-lg">Bendrasis (B) ir išplėstinis (A) kursas, I ir II egzamino dalis. Generuokite uždavinius pasirinktomis temomis arba visą bandomąjį egzaminą.</p>
           <Button asChild className="btn-primary mt-8 h-auto min-h-11 whitespace-normal text-center"><Link to="/prisijungti" search={{ mode: "up" }}>Registruotis ir generuoti <ArrowRight aria-hidden="true" /></Link></Button>
         </section>
 
@@ -63,9 +63,9 @@ function Landing() {
           <h2 id="how-title" className="font-serif text-2xl font-bold sm:text-3xl">Kaip tai veikia</h2>
           <ol className="mt-7 grid gap-7 sm:grid-cols-3">
             {[
-              ["Pasirenkate", "Pasirinkite temas arba visą egzamino variantą, kursą ir egzamino dalį."],
-              ["DI kuria uždavinius", "Dirbtinis intelektas kuria uždavinius pagal oficialų VBE aprašą ir 11–12 klasių matematikos programą."],
-              ["Antras DI patikrina", "Antras dirbtinis intelektas savarankiškai išsprendžia kiekvieną uždavinį. Abiejų atsakymai palyginami."],
+              ["Pasirinkite", "Nurodykite kursą ir pasirinkite temas arba visą egzamino dalį."],
+              ["DI kuria uždavinius", "Dirbtinis intelektas kuria uždavinius pagal brandos egzamino aprašą ir 11–12 klasių matematikos programą."],
+              ["Kitas DI patikrina", "Kitas DI modelis kiekvieną uždavinį išsprendžia savarankiškai, o jo atsakymas palyginamas su pateiktuoju. Atsakymams nesutapus, uždavinys kuriamas iš naujo."],
             ].map(([title, text], index) => (
               <li key={title} className="border-t border-foreground pt-4">
                 <span className="font-serif text-3xl">0{index + 1}</span>
@@ -82,7 +82,7 @@ function Landing() {
             <p className="text-sm">B kursas · II dalis</p>
           </div>
           {sampleTasks.map((task) => <TaskBlock key={task.id} task={task} interactive={false} />)}
-          <p className="mt-4 text-xs text-muted-foreground">Šaltinis: 2026 m. VBE II dalies bandomasis patikrinimas, bendrasis kursas.</p>
+          <p className="mt-4 text-xs text-muted-foreground">Šaltinis: 2026 m. bandomasis matematikos VBE, II dalis, bendrasis kursas.</p>
         </section>
 
         <section aria-labelledby="benefits-title" className="py-9 sm:py-12">
@@ -90,9 +90,9 @@ function Landing() {
           <ul className="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2">
             {[
               "Uždavinius pagal temą arba visą bandomąjį egzaminą",
-              "B ir A kursus, I ir II egzamino dalis",
+              "Bendrojo ir išplėstinio kurso, I ir II egzamino dalies uždavinius",
               "Atsakymų raktą ir nuoseklius sprendimus",
-              "Spausdinamą užduočių lapą arba PDF",
+              "Užduočių lapą spausdinti arba išsaugoti PDF formatu",
             ].map((text, index) => <li key={text} className="flex items-start gap-3">{index === 3 ? <Printer aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" />}<span>{text}</span></li>)}
           </ul>
           <Button asChild className="btn-primary mt-8"><Link to="/prisijungti" search={{ mode: "up" }}>Registruotis <ArrowRight aria-hidden="true" /></Link></Button>

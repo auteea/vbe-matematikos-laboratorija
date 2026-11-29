@@ -73,7 +73,7 @@ export function TaskBlock({ task, interactive = true, onRegenerate }: {
           {onRegenerate && (
             <button className="btn-secondary !px-3 !py-1 !text-xs" onClick={onRegenerate}>Generuoti iš naujo</button>
           )}
-          {!task.verified && <span className="exam-label border border-foreground px-2 py-0.5">Nepatikrinta</span>}
+          {!task.verified && <span className="exam-label border border-foreground px-2 py-0.5">Atsakymas nepatikrintas</span>}
         </div>
       )}
       {interactive && showAns && (

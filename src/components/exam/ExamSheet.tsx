@@ -6,7 +6,7 @@ import { pointsLabel } from "@/lib/points";
 import { TaskBlock, answerSummary } from "./TaskBlock";
 import { Md } from "./Md";
 
-export function SheetFrame({ title, right, children }: { title: string; right: string; children: ReactNode }) {
+export function SheetFrame({ title, right, children, footer = "Generuotas treniruotės variantas" }: { title: string; right: string; children: ReactNode; footer?: string | null }) {
   return (
     <article className="exam-sheet">
       <header className="double-rule flex items-end justify-between gap-4 pb-1 text-sm">
@@ -14,9 +14,11 @@ export function SheetFrame({ title, right, children }: { title: string; right: s
         <span>{right}</span>
       </header>
       {children}
-      <footer className="double-rule-top mt-10 pt-2 text-center font-serif text-sm uppercase tracking-wider">
-        Generuotas treniruotės variantas
-      </footer>
+      {footer && (
+        <footer className="double-rule-top mt-10 pt-2 text-center font-serif text-sm uppercase tracking-wider">
+          {footer}
+        </footer>
+      )}
     </article>
   );
 }

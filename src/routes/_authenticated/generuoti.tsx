@@ -127,7 +127,7 @@ function Generate() {
     void qc.invalidateQueries({ queryKey: ["daily-usage"] });
     void qc.invalidateQueries({ queryKey: ["sets"] });
     if (failed > 0 && !controller.signal.aborted) {
-      setError(`Nepavyko sugeneruoti ${failed} uždavinių. ${errors.slice(0, 3).join(" ")}`);
+      setError(`Nepavyko sugeneruoti uždavinių: ${failed}. ${errors.slice(0, 3).join(" ")}`);
     }
   }
 
@@ -181,9 +181,9 @@ function Generate() {
                 })}
               </div>
             </div>
-            <div><div className="exam-label mb-2">Pobūdis</div>
+            <div><div className="exam-label mb-2">Uždavinių pobūdis</div>
               <Seg value={kind} onChange={setKind} options={TASK_KINDS.map((k) => ({ id: k.id, name: k.name }))} /></div>
-            <label className="block max-w-32"><span className="exam-label">Kiekis (1–{MAX_TASKS_PER_SET})</span>
+            <label className="block max-w-32"><span className="exam-label">Uždavinių skaičius (1–{MAX_TASKS_PER_SET})</span>
               <input type="number" min={1} max={MAX_TASKS_PER_SET} value={count} className="exam-input mt-1"
                 onChange={(e) => setCount(Math.max(1, Math.min(MAX_TASKS_PER_SET, Number(e.target.value) || 1)))} /></label>
           </>
@@ -198,7 +198,7 @@ function Generate() {
           {progress && <span className="text-sm font-bold">{busy ? `Generuojama ${progress.done} / ${progress.total}` : "Sugeneruota"}</span>}
           {progress && !busy && setId && <Link to="/rinkinys/$id" params={{ id: setId }} className="btn-secondary">Atidaryti išsaugotą rinkinį</Link>}
         </div>
-        {remaining < total && <p className="border border-foreground p-3 text-sm">Šiandienos limitas beveik išnaudotas. Rytoj vėl galėsite generuoti naujų uždavinių.</p>}
+        {remaining < total && <p className="border border-foreground p-3 text-sm">Šiandien liko per mažai uždavinių šiam rinkiniui. Sumažinkite uždavinių skaičių arba bandykite rytoj.</p>}
         {error && <p className="border border-foreground p-3 text-sm font-bold">{error}</p>}
       </div>
 

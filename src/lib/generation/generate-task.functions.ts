@@ -33,8 +33,8 @@ export const createGenerationSet = createServerFn({ method: "POST" }).middleware
   .inputValidator((input: z.infer<typeof setInputSchema>) => setInputSchema.parse(input))
   .handler(async ({ data, context }): Promise<TaskSet> => {
     const used = await countToday(context.supabase, context.userId);
-    if (data.settings.slots.length > DAILY_TASK_LIMIT - used) throw new Error("Šiandien nepakanka likusių uždavinių šiam rinkiniui.");
-    if (data.mode === "topic" && data.settings.slots.length > MAX_TASKS_PER_SET) throw new Error("Viršytas rinkinio uždavinių kiekis.");
+    if (data.settings.slots.length > DAILY_TASK_LIMIT - used) throw new Error("Šiandien likusio limito šiam rinkiniui nepakanka.");
+    if (data.mode === "topic" && data.settings.slots.length > MAX_TASKS_PER_SET) throw new Error("Rinkinyje per daug uždavinių.");
     if ((data.mode === "mock") !== (data.examPart !== null)) throw new Error("Neteisinga egzamino dalis.");
     data.settings.slots.forEach((s) => assertSlotCourse(s, data.course));
     const { data: row, error } = await context.supabase.from("task_sets").insert({
@@ -56,7 +56,7 @@ export const generateTask = createServerFn({ method: "POST" }).middleware([requi
     assertSlotCourse(data.slot, data.course);
     const settings = setInputSchema.shape.settings.parse(set.settings);
     const planned = settings.slots.find((s) => s.position === data.slot.position);
-    if (!planned || JSON.stringify(planned) !== JSON.stringify(data.slot)) throw new Error("Uždavinys nepriklauso šio rinkinio planui.");
+    if (!planned || JSON.stringify(planned) !== JSON.stringify(data.slot)) throw new Error("Uždavinys nepriklauso šiam rinkiniui.");
     // Auth + ownership have already been verified; examples are intentionally admin-only for browser clients.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error: examplesError } = await supabaseAdmin.from("example_tasks")

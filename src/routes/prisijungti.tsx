@@ -52,7 +52,7 @@ function Login() {
   return (
     <div className="px-0 pt-10 sm:px-4">
       <div className="mx-auto max-w-lg">
-        <SheetFrame title="VBE uždavinių generatorius" right="Matematika">
+        <SheetFrame title="VBE uždavinių generatorius" right="Matematika" footer={null}>
           <h1 className="mt-8 text-center font-serif text-2xl font-bold">{mode === "in" ? "Prisijungimas" : "Registracija"}</h1>
           <form className="mt-6 space-y-4" onSubmit={submit}>
             <label className="block"><span className="exam-label">El. paštas</span><input type="email" required className="exam-input mt-1" value={email} onChange={(e) => setEmail(e.target.value)} /></label>

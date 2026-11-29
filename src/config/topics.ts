@@ -73,8 +73,8 @@ export const TOPIC_AREAS: TopicArea[] = [
 
 export const TASK_KINDS = [
   { id: "calc", name: "Skaičiavimo" },
-  { id: "text", name: "Tekstinis (realaus turinio)" },
-  { id: "mixed", name: "Mišrus" },
+  { id: "text", name: "Realaus turinio" },
+  { id: "mixed", name: "Mišrūs" },
 ] as const;
 export type TaskKind = (typeof TASK_KINDS)[number]["id"];
 

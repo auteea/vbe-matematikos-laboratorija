@@ -44,8 +44,8 @@ const partI = (course: Course): ExamTemplate => ({
   areaShares: { "11-skaiciai": 0.4, "11-modeliai": 0.6 },
   rules: [
     "Tik 11 kl. temos.",
-    "Apie 40 % taškų – Skaičiai ir skaičiavimai, apie 60 % – Modeliai ir sąryšiai.",
-    "Kiekviena 11 kl. tema bent kartą.",
+    "Apie 40 % taškų skiriama sričiai „Skaičiai ir skaičiavimai“, apie 60 % – sričiai „Modeliai ir sąryšiai“.",
+    "Kiekviena 11 klasės tema pateikiama bent kartą.",
   ],
   sections: [
     {
@@ -87,7 +87,7 @@ const partII = (course: Course, fullSlots: TemplateSlot[]): ExamTemplate => ({
   durationMin: 240,
   durationLabel: "Trukmė – 4 val. (240 min.)",
   allowedGrades: [11, 12],
-  rules: ["Uždaviniai 1–10 – dešimt skirtingų temų."],
+  rules: ["Uždaviniai 1–10 yra iš dešimties skirtingų temų."],
   sections: [
     {
       title: "I dalis",
@@ -96,7 +96,7 @@ const partII = (course: Course, fullSlots: TemplateSlot[]): ExamTemplate => ({
     },
     {
       title: "II dalis",
-      instruction: `Išspręskite ${fullSlots[0]!.number}–${fullSlots.at(-1)!.number} uždavinius. Užrašykite sprendimą ir atsakymą.`,
+      instruction: `Išspręskite ${fullSlots[0]!.number}–${fullSlots.at(-1)!.number} uždavinius. Užrašykite sprendimus ir atsakymus.`,
       slots: fullSlots,
     },
   ],

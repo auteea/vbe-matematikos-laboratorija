@@ -22,7 +22,7 @@ export function TopBar() {
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/prisijungti", replace: true });
+    navigate({ to: "/", replace: true });
   };
   if (!userId) return null;
   return (

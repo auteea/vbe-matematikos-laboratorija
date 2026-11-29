@@ -49,7 +49,7 @@ function Examples() {
             <div className="grid grid-cols-4 gap-2">
               <label><span className="exam-label">Kursas</span><select className="exam-input mt-1" value={edit.t.course} onChange={(e) => set("course", e.target.value)}><option>B</option><option>A</option></select></label>
               <label><span className="exam-label">Dalis</span><select className="exam-input mt-1" value={edit.t.exam_part} onChange={(e) => set("exam_part", e.target.value)}><option>I</option><option>II</option></select></label>
-              <label><span className="exam-label">Formatas</span><select className="exam-input mt-1" value={edit.t.format} onChange={(e) => set("format", e.target.value)}><option value="mcq">mcq</option><option value="short">short</option><option value="full">full</option></select></label>
+              <label><span className="exam-label">Formatas</span><select className="exam-input mt-1" value={edit.t.format} onChange={(e) => set("format", e.target.value)}><option value="mcq">Pasirenkamojo atsakymo</option><option value="short">Trumpojo atsakymo</option><option value="full">Išsamaus sprendimo</option></select></label>
               <label><span className="exam-label">Taškai</span><input type="number" className="exam-input mt-1" value={edit.t.points} onChange={(e) => set("points", Number(e.target.value))} /></label>
             </div>
             <div className="grid grid-cols-3 gap-2">

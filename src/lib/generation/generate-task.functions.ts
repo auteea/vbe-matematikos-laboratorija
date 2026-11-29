@@ -8,7 +8,7 @@ import type { ExampleTask, TaskSet } from "@/lib/types";
 import { toTask } from "@/lib/db";
 import { selectExamples } from "./prompts";
 import { generateCheckedTask } from "./pipeline";
-import { callGenerationTool } from "./gateway.server";
+import { callAnthropicTool } from "./anthropic.server";
 import { assertGenerationAccess, assertSlotCourse, dailyBounds, generationInputSchema, slotSchema } from "./access";
 
 async function countToday(supabase: SupabaseClient<Database>, userId: string) {
@@ -69,7 +69,7 @@ export const generateTask = createServerFn({ method: "POST" }).middleware([requi
       answer: z.array(z.unknown()).parse(r.answer), solution: z.array(z.unknown()).parse(r.solution), source: r.source,
     }));
     const task = await generateCheckedTask({ slot: data.slot, course: data.course, examPart: data.examPart,
-      examples: selectExamples(examples, data.slot, data.course), avoid: data.avoid, callTool: callGenerationTool });
+      examples: selectExamples(examples, data.slot, data.course), avoid: data.avoid, callTool: callAnthropicTool });
     const payload: Json = JSON.parse(JSON.stringify({ ...task, format: data.slot.format }));
     const { data: saved, error: saveError } = await supabaseAdmin.rpc("save_generated_task", {
       p_user_id: context.userId, p_set_id: data.setId, p_position: data.slot.position, p_label: data.slot.label, p_task: payload,

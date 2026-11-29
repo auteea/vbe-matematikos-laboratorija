@@ -6,7 +6,7 @@ import { pointsLabel } from "@/lib/points";
 import { TaskBlock, answerSummary } from "./TaskBlock";
 import { Md } from "./Md";
 
-export function SheetFrame({ title, right, children, footer = "Generuotas treniruotės variantas" }: { title: string; right: string; children: ReactNode; footer?: string | null }) {
+export function SheetFrame({ title, right, children, footer = "Neoficiali treniruočių užduotis, sukurta dirbtinio intelekto" }: { title: string; right: string; children: ReactNode; footer?: string | null }) {
   return (
     <article className="exam-sheet">
       <header className="double-rule flex items-end justify-between gap-4 pb-1 text-sm">
@@ -58,13 +58,18 @@ export function ExamSheet({
       {set.mode === "mock" && tpl && (
         <div className="my-8 border border-foreground p-6 text-center">
           <div className="font-serif text-3xl font-bold tracking-widest">MATEMATIKA</div>
-          <div className="mt-2 font-serif text-lg">VBE {set.examPart} dalies treniruotės variantas</div>
+          <div className="mt-2 font-serif text-lg">Valstybinio brandos egzamino {set.examPart} dalies treniruočių užduotis</div>
           <div className="mt-4 text-sm">{COURSE_NAMES[set.course]} · {fmtDate(set.createdAt)}</div>
           <div className="mt-1 text-sm">{tpl.durationLabel} · Iš viso {pointsLabel(tpl.totalPoints)}</div>
         </div>
       )}
       <div className="print-only mt-6 mb-2 text-sm">Vardas, pavardė ______________________________________</div>
 
+      {ordered.length === 0 && (
+        <p className="no-print my-10 text-center text-sm">
+          Šiame rinkinyje uždavinių nėra. Jei generavimas nepavyko, sugeneruokite rinkinį iš naujo.
+        </p>
+      )}
       {sections.map((s, i) => (
         <section key={i}>
           {s.title && <SectionTitle title={s.title} instruction={s.instruction} />}

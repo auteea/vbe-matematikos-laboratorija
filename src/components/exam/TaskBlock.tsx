@@ -91,7 +91,7 @@ export function TaskBlock({ task, interactive = true, onRegenerate }: {
         <div className="no-print mt-3 ml-7 border-l-2 border-foreground pl-3">
           <div className="exam-label mb-1">Sprendimas</div>
           {task.solution.map((s, i) => (
-            <div key={i} className="flex gap-3"><div className="flex-1"><Md>{s.text}</Md></div><span className="italic">{s.points}</span></div>
+            <div key={i} className="flex gap-3"><div className="flex-1"><Md>{s.text}</Md></div><span className="italic">{s.points} t.</span></div>
           ))}
         </div>
       )}

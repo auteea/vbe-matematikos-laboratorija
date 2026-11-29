@@ -29,7 +29,7 @@ function MySets() {
                 <td className="p-2 font-bold">{s.title}</td>
                 <td className="p-2">{new Date(s.createdAt).toLocaleDateString("lt-LT")}</td>
                 <td className="p-2">{COURSE_NAMES[s.course]}</td>
-                <td className="p-2">{s.mode === "mock" ? `Bandomasis, ${s.examPart} dalis` : "Teminis"}</td>
+                <td className="p-2">{s.mode === "mock" ? `Bandomasis egzaminas, ${s.examPart} dalis` : "Teminis rinkinys"}</td>
                 <td className="whitespace-nowrap p-2 text-right">
                   <Link to="/rinkinys/$id" params={{ id: s.id }} className="btn-primary !px-2 !py-1 !text-xs">Atidaryti</Link>{" "}
                   <button className="btn-secondary !px-2 !py-1 !text-xs" onClick={() => {

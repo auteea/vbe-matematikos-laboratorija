@@ -8,6 +8,7 @@ import { createGenerationSet, generateTask, getDailyUsage } from "@/lib/generati
 import { planMockExam, planTopicSet, type Slot } from "@/lib/generation/plan";
 import { runGeneration, type GenerateFn } from "@/lib/generation/runner";
 import type { Task, TaskSet } from "@/lib/types";
+import { deleteSet } from "@/lib/db";
 
 export const Route = createFileRoute("/_authenticated/generuoti")({
   head: () => ({ meta: [ { title: "Generuoti uždavinius – VBE uždavinių generatorius" }, { name: "description", content: "Teminiai rinkiniai ir bandomieji VBE matematikos egzaminai." }, { property: "og:title", content: "Generuoti uždavinius – VBE uždavinių generatorius" }, { property: "og:description", content: "Teminiai rinkiniai ir bandomieji VBE matematikos egzaminai." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" } ] }),
@@ -98,8 +99,8 @@ function Generate() {
     const examPart = tab === "mock" ? part : null;
     const title =
       tab === "mock"
-        ? `Bandomasis egzaminas ${course}, ${part} dalis`
-        : `Teminis rinkinys: ${chosen.slice(0, 3).join(", ")}${chosen.length > 3 ? " …" : ""}`;
+        ? `Bandomasis egzaminas (${course} kursas, ${part} dalis)`
+        : `Teminis rinkinys: ${chosen.slice(0, 3).join(", ")}${chosen.length > 3 ? " ir kt." : ""}`;
     setSetId(null);
     setPreview(null);
     setProgress({ done: 0, total: slots.length });
@@ -124,6 +125,12 @@ function Generate() {
       onError: (e, slot) => errors.push(`${slot.label} uždavinys: ${message(e)}`),
       onProgress: (done, total) => setProgress({ done, total }),
     });
+    if (failed === slots.length) {
+      // Nothing was generated: do not leave an empty set in "Mano rinkiniai".
+      await deleteSet(set.id).catch(() => undefined);
+      setSetId(null);
+      setPreview(null);
+    }
     void qc.invalidateQueries({ queryKey: ["daily-usage"] });
     void qc.invalidateQueries({ queryKey: ["sets"] });
     if (failed > 0 && !controller.signal.aborted) {
